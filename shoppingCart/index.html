@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+        color: #fff;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+      }
+
+      .products-section {
+        background: #2d2d2d;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .products-section h2 {
+        color: #fff;
+        margin-bottom: 25px;
+        font-size: 1.8rem;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .controls select,
+      .controls button {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .controls button {
+        background: #ff5722;
+        color: #fff;
+      }
+
+      .controls button:hover {
+        background: #e64a19;
+      }
+
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+      }
+
+      .product-card {
+        background: #1a1a1a;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 2px solid transparent;
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(255, 87, 34, 0.3);
+        border-color: #ff5722;
+      }
+
+      .product-image img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .product-info {
+        padding: 20px;
+      }
+
+      .product-name {
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .product-price {
+        color: #ff5722;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+      }
+
+      .add-to-cart-btn {
+        width: 100%;
+        padding: 12px;
+        background: #ff5722;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+
+      .add-to-cart-btn:hover {
+        background: #e64a19;
+      }
+
+      .cart-section {
+        background: #2d2d2d;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+      }
+
+      .cart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .cart-header h2 {
+        color: #fff;
+        font-size: 1.8rem;
+      }
+
+      .cart-badge {
+        background: #ff5722;
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+
+      .cart-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #888;
+        font-size: 1.1rem;
+      }
+
+      .cart-items {
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      .cart-item {
+        background: #1a1a1a;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .cart-item-image img {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+
+      .cart-item-info {
+        flex: 1;
+      }
+
+      .cart-item-name {
+        color: #fff;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      .cart-item-price {
+        color: #ff5722;
+        font-weight: 700;
+      }
+
+      .qty-btn {
+        background: #ff5722;
+        color: white;
+        border: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .qty-display {
+        color: #fff;
+        font-weight: 600;
+        min-width: 30px;
+        text-align: center;
+      }
+
+      .remove-btn {
+        background: #d32f2f;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .remove-btn:hover {
+        background: #b71c1c;
+      }
+
+      .cart-total {
+        border-top: 2px solid #444;
+        margin-top: 20px;
+        padding-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .discount-code {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .discount-code input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+      }
+
+      .discount-code button {
+        background: #ff5722;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .clear-cart-btn {
+        margin-top: 15px;
+        width: 100%;
+        padding: 10px;
+        background: #555;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .clear-cart-btn:hover {
+        background: #444;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Shopping Cart</h1>
+    </div>
+
+    <div class="main-container">
+      <div class="products-section">
+        <h2>Available Products</h2>
+
+        <div class="controls">
+          <select id="categoryFilter" onchange="filterByCategory()">
+            <option value="all">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Food">Food</option>
+          </select>
+          <button onclick="sortByPrice()">Sort by Price</button>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+
+      <div class="cart-section">
+        <div class="cart-header">
+          <h2>Your Cart</h2>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </div>
+        <div id="cartContent"></div>
+      </div>
+    </div>
+
+    <script>
+      const products = [
+        {
+          id: 1,
+          name: "Wireless Headphones",
+          category: "Electronics",
+          price: 59.99,
+          image:
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400",
+        },
+        {
+          id: 2,
+          name: "Smart Watch",
+          category: "Electronics",
+          price: 199.99,
+          image:
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",
+        },
+        {
+          id: 3,
+          name: "Laptop",
+          category: "Electronics",
+          price: 899.99,
+          image:
+            "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400",
+        },
+        {
+          id: 4,
+          name: "T-Shirt",
+          category: "Clothing",
+          price: 29.99,
+          image:
+            "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=400",
+        },
+        {
+          id: 5,
+          name: "Jeans",
+          category: "Clothing",
+          price: 69.99,
+          image:
+            "https://images.unsplash.com/photo-1536305030015-43f72244e5c2?w=400",
+        },
+        {
+          id: 6,
+          name: "Pizza",
+          category: "Food",
+          price: 12.99,
+          image:
+            "https://images.unsplash.com/photo-1601924582971-c9e3e3fc8b7a?w=400",
+        },
+        {
+          id: 7,
+          name: "Burger",
+          category: "Food",
+          price: 9.99,
+          image:
+            "https://images.unsplash.com/photo-1550547660-d9450f859349?w=400",
+        },
+        {
+          id: 8,
+          name: "Camera",
+          category: "Electronics",
+          price: 549.99,
+          image:
+            "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400",
+        },
+      ];
+
+      let cart = JSON.parse(localStorage.getItem("cart")) || {};
+      let discount = 0;
+
+      function renderProducts(filteredProducts = products) {
+        const grid = document.getElementById("productsGrid");
+        grid.innerHTML = filteredProducts
+          .map(
+            (product) => `
+          <div class="product-card">
+            <div class="product-image">
+              <img src="${product.image}" alt="${product.name}">
+            </div>
+            <div class="product-info">
+              <div class="product-name">${product.name}</div>
+              <div class="product-price">$${product.price.toFixed(2)}</div>
+              <button class="add-to-cart-btn" onclick="addToCart(${
+                product.id
+              })">Add to Cart</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function filterByCategory() {
+        const category = document.getElementById("categoryFilter").value;
+        if (category === "all") renderProducts();
+        else renderProducts(products.filter((p) => p.category === category));
+      }
+
+      function sortByPrice() {
+        const sorted = [...products].sort((a, b) => a.price - b.price);
+        renderProducts(sorted);
+      }
+
+      function addToCart(id) {
+        const product = products.find((p) => p.id === id);
+        cart[id]
+          ? cart[id].quantity++
+          : (cart[id] = { ...product, quantity: 1 });
+        saveCart();
+        renderCart();
+      }
+
+      function removeFromCart(id) {
+        delete cart[id];
+        saveCart();
+        renderCart();
+      }
+
+      function updateQuantity(id, change) {
+        if (cart[id]) {
+          cart[id].quantity += change;
+          if (cart[id].quantity <= 0) delete cart[id];
+        }
+        saveCart();
+        renderCart();
+      }
+
+      function clearCart() {
+        cart = {};
+        saveCart();
+        renderCart();
+      }
+
+      function applyDiscount() {
+        const code = document.getElementById("discountCode").value.trim();
+        if (code === "SAVE10") {
+          discount = 0.1;
+          alert("Discount applied! 10% off your order.");
+        } else {
+          discount = 0;
+          alert("Invalid discount code.");
+        }
+        renderCart();
+      }
+
+      function renderCart() {
+        const cartContent = document.getElementById("cartContent");
+        const badge = document.getElementById("cartBadge");
+        const items = Object.values(cart);
+        const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+        const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+        const discounted = total - total * discount;
+
+        badge.textContent = totalItems;
+
+        if (items.length === 0) {
+          cartContent.innerHTML = `<div class="cart-empty">Your cart is empty</div>`;
+          return;
+        }
+
+        cartContent.innerHTML = `
+          <div class="cart-items">
+            ${items
+              .map(
+                (i) => `
+              <div class="cart-item">
+                <div class="cart-item-image"><img src="${i.image}"></div>
+                <div class="cart-item-info">
+                  <div class="cart-item-name">${i.name}</div>
+                  <div class="cart-item-price">$${i.price.toFixed(2)}</div>
+                  <div class="cart-item-quantity">
+                    <button class="qty-btn" onclick="updateQuantity(${
+                      i.id
+                    }, -1)">−</button>
+                    <span class="qty-display">${i.quantity}</span>
+                    <button class="qty-btn" onclick="updateQuantity(${
+                      i.id
+                    }, 1)">+</button>
+                  </div>
+                </div>
+                <button class="remove-btn" onclick="removeFromCart(${
+                  i.id
+                })">Remove</button>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div class="discount-code">
+            <input type="text" id="discountCode" placeholder="Enter SAVE10 for 10% off">
+            <button onclick="applyDiscount()">Apply</button>
+          </div>
+
+          <div class="cart-total">
+            <span class="cart-total-label">Total:</span>
+            <span class="cart-total-amount">$${discounted.toFixed(2)}</span>
+          </div>
+
+          <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+          <button class="add-to-cart-btn" onclick="checkout()">Proceed to Checkout</button>
+        `;
+      }
+
+      function saveCart() {
+        localStorage.setItem("cart", JSON.stringify(cart));
+      }
+
+      function checkout() {
+        if (!Object.keys(cart).length) return alert("Your cart is empty!");
+        alert("Thank you for your purchase!");
+        clearCart();
+      }
+
+      renderProducts();
+      renderCart();
+    </script>
+  </body>
+</html>
